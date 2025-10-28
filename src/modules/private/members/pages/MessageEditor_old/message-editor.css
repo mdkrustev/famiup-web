@@ -1,0 +1,42 @@
+.message-editor {
+    border: 1px solid #cccccc;
+    border-bottom: 0;
+    outline: none !important;
+    padding: 10px;
+    border-radius: 5px 5px 0 0;
+    background-color: #fff;
+    min-height: 70px;
+    max-height: 250px;
+    overflow-y:auto;
+}
+
+.meb {
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    line-height: 20px;
+    margin: 3px;
+    cursor: pointer;
+    background: #fff;
+    border-radius: 5px;
+    box-shadow: 0 0 4px rgba(0,0,0,0.2)
+}
+
+.meb.active {
+    background: #cccccc;
+}
+
+.mention-tag {
+    color: darkorange;
+    font-weight: bold;
+}
+
+.toolbar {
+    display: flex;
+    margin-bottom: 5px;
+    background-color: #fff;
+    border-radius: 0 0 5px 5px;
+    border: 1px solid #cccccc;
+    border-top: 0;
+    padding: 5px;
+}

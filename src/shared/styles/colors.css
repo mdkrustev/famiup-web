@@ -2,6 +2,8 @@
    COLOR PALETTE
 ============================= */
 :root {
+    --chat-primary-color: #004d54;
+    --chat-secondary-color: #e0f7fa;
     /* LIGHT THEME */
     --primary-lightest: #e0f7fa;
     --primary-light:    #4dd0e1;
