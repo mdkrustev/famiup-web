@@ -23,11 +23,7 @@ export function useMessageEditor() {
   const editorRef = useRef<HTMLDivElement | null>(null);
 
   const updateActiveTags = () => {
-
     const currentActiveTags = getActiveTabs();
-
-    console.log('TRACK', currentActiveTags)
-
     setActiveTabs(currentActiveTags)
   };
 
@@ -40,15 +36,38 @@ export function useMessageEditor() {
   const { insertMentionsTags } = useInsertAllMentionsTags({ editorRef, lastMentionRangeRef, setRichEditorValue, setMarkdownValue })
 
   useEffect(() => {
-    if (markdownValue == "")
-      setActiveTabs({ b: false, i: false, u: false });
-  }, [markdownValue]);
+  if (markdownValue === "") {
+    // Reset active toolbar buttons
+    setActiveTabs({ b: false, i: false, u: false });
+
+    // Ensure editor is empty and formatting context cleared
+    const editor = editorRef.current;
+    if (editor) {
+      // clear innerHTML completely
+      editor.innerHTML = "";
+
+      // insert a zero-width space to preserve caret
+      const spacer = document.createTextNode("\u200B");
+      editor.appendChild(spacer);
+
+      // place caret at start
+      const range = document.createRange();
+      range.setStart(spacer, 1);
+      range.collapse(true);
+
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  }
+}, [markdownValue]);
 
 
   useEffect(() => {
    // console.log(activeTabs)
+   console.log(editorRef.current?.innerHTML);
   }, [
-    activeTabs
+    richEditorValue
   ])
 
   return {

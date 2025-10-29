@@ -3,7 +3,7 @@ import { htmlToMarkdown } from "../../helpers/markdownUtils";
 import {
   getActiveTabs,
   insertEmptyTag,
-  //unwrapTag,
+  unwrapTag,
   insertSpacerAfter,
 } from "../../helpers/editor";
 import { ActiveTabs, Tag } from "../../types";
@@ -41,56 +41,62 @@ export function useToggleTag({
       // --- CASE 1: Text is selected ---
       if (hasSelection) {
         const range = selection.getRangeAt(0);
-        let node: any = range.startContainer;
-        if (node.nodeType === Node.TEXT_NODE) node = node.parentElement as HTMLElement;
+        let node = range.startContainer;
+        if (node.nodeType === Node.TEXT_NODE)
+          node = node.parentElement as HTMLElement;
 
-        const wrapper = node.closest(tag);
+        const isActive = !!(node as HTMLElement).closest(tag);
 
-        if (wrapper && range.compareBoundaryPoints(Range.START_TO_START, createRangeForNode(wrapper)) >= 0 &&
-          range.compareBoundaryPoints(Range.END_TO_END, createRangeForNode(wrapper)) <= 0) {
-          // --- REMOVE style safely ---
-          const parent = wrapper.parentNode!;
-          const walker = document.createTreeWalker(wrapper, NodeFilter.SHOW_TEXT);
-          const textNodes: Text[] = [];
-          while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+        // --- remove formatting ---
+        if (isActive) {
+          // Backup plain text of selection
+          const selectedText = range.toString();
 
-          while (wrapper.firstChild) parent.insertBefore(wrapper.firstChild, wrapper);
-          parent.removeChild(wrapper);
+          // Replace selection temporarily with a placeholder span
+          const placeholder = document.createElement("span");
+          placeholder.textContent = selectedText;
+          placeholder.setAttribute("data-selection-marker", "true");
+          range.deleteContents();
+          range.insertNode(placeholder);
 
-          if (textNodes.length > 0) {
-            const newRange = document.createRange();
-            newRange.setStart(textNodes[0], 0);
-            const lastNode = textNodes[textNodes.length - 1];
-            newRange.setEnd(lastNode, lastNode.textContent?.length || 0);
-            selection.removeAllRanges();
-            selection.addRange(newRange);
-          }
+          // Unwrap target tag(s)
+          unwrapTag(placeholder, tag, true);
 
-        } else {
-          // --- APPLY style ---
+          // Restore selection around the placeholder
+          const newRange = document.createRange();
+          newRange.selectNodeContents(placeholder);
+          selection.removeAllRanges();
+          selection.addRange(newRange);
+
+          // Cleanup placeholder but keep text
+          const textNode = document.createTextNode(placeholder.textContent || "");
+          placeholder.replaceWith(textNode);
+          selection.removeAllRanges();
+          const finalRange = document.createRange();
+          finalRange.selectNodeContents(textNode);
+          selection.addRange(finalRange);
+        }
+
+        // --- apply formatting ---
+        else {
           const fragment = range.extractContents();
-          const newWrapper = document.createElement(tag);
-          newWrapper.appendChild(fragment);
-          range.insertNode(newWrapper);
+          const wrapper = document.createElement(tag);
+          wrapper.appendChild(fragment);
+          range.insertNode(wrapper);
 
           const newRange = document.createRange();
-          newRange.selectNodeContents(newWrapper);
+          newRange.selectNodeContents(wrapper);
           selection.removeAllRanges();
           selection.addRange(newRange);
         }
 
-        // Update editor & toolbar
+        // --- sync state ---
         setRichEditorValue(editor.innerHTML);
         setMarkdownValue(htmlToMarkdown(editor.innerHTML));
         setActiveTabs(getActiveTabs());
         return;
       }
 
-      function createRangeForNode(node: Node) {
-        const r = document.createRange();
-        r.selectNodeContents(node);
-        return r;
-      }
 
       // --- CASE 2: Only caret (no text selected) ---
       const isActive = activeTabs[tag];

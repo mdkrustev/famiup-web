@@ -68,6 +68,7 @@ export const unwrapTag = (node: HTMLElement, tag: Tag, recursive = false) => {
   });
 };
 
+
 /** Inserts a spacer (zero-width element) to break inherited formatting */
 export const insertSpacerAfter = (wrapper: HTMLElement): HTMLSpanElement => {
   const spacer = document.createElement("span");
